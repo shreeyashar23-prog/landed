@@ -29,7 +29,7 @@ def ledger(clock):
 
 @pytest.fixture
 def client(ledger):
-    return TestClient(create_app(ledger))
+    return TestClient(create_app(ledger, demo=False))
 
 
 @pytest.fixture

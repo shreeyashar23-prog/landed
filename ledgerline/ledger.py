@@ -1,6 +1,7 @@
 """Core ledger logic: accounts, double-entry postings, idempotency, balances."""
 from __future__ import annotations
 
+import functools
 import hashlib
 import json
 import sqlite3
@@ -38,6 +39,15 @@ def _hash_request(payload: dict) -> str:
     return hashlib.sha256(json.dumps(payload, sort_keys=True).encode()).hexdigest()
 
 
+def _locked(method):
+    """Serialise access to the shared SQLite connection across API threads."""
+    @functools.wraps(method)
+    def wrapper(self, *args, **kwargs):
+        with self._lock:
+            return method(self, *args, **kwargs)
+    return wrapper
+
+
 class Ledger:
     def __init__(self, conn: sqlite3.Connection,
                  clock: Callable[[], float] = time.time,
@@ -50,7 +60,11 @@ class Ledger:
         self._lock = threading.RLock()
 
     # ---------------------------------------------------------------- accounts
-    def create_account(self, name: str, currency: str) -> dict:
+    def create_account(self, name: str, currency: str,
+                       created_at: float | None = None) -> dict:
+        name = name.strip()
+        if not name:
+            raise LedgerError("name is required")
         currency = currency.upper()
         if len(currency) != 3 or not currency.isalpha():
             raise LedgerError("currency must be a 3-letter ISO code")
@@ -59,7 +73,7 @@ class Ledger:
             self.conn.execute(
                 "INSERT INTO accounts (id, name, currency, kind, allow_negative, created_at) "
                 "VALUES (?, ?, ?, 'customer', 0, ?)",
-                (acc_id, name, currency, self.clock()),
+                (acc_id, name, currency, self.clock() if created_at is None else created_at),
             )
         return self.get_account(acc_id)
 
@@ -83,6 +97,7 @@ class Ledger:
             "SELECT COALESCE(SUM(amount), 0) FROM entries WHERE account_id = ?", (acc_id,)
         ).fetchone()[0]
 
+    @_locked
     def get_account(self, acc_id: str) -> dict:
         row = self._account_row(acc_id)
         return {
@@ -91,6 +106,50 @@ class Ledger:
             "created_at": row["created_at"],
         }
 
+    @_locked
+    def list_accounts(self) -> list[dict]:
+        rows = self.conn.execute(
+            """SELECT a.*, COALESCE(SUM(e.amount), 0) AS balance
+               FROM accounts a LEFT JOIN entries e ON e.account_id = a.id
+               WHERE a.kind = 'customer' GROUP BY a.id ORDER BY a.rowid"""
+        ).fetchall()
+        return [{"id": r["id"], "name": r["name"], "currency": r["currency"],
+                 "kind": r["kind"], "balance": r["balance"], "created_at": r["created_at"]}
+                for r in rows]
+
+    @_locked
+    def recent_transactions(self, limit: int = 50) -> list[dict]:
+        rows = self.conn.execute(
+            """SELECT t.*, s.name AS source_name, d.name AS dest_name
+               FROM transactions t
+               JOIN accounts s ON s.id = t.source_id JOIN accounts d ON d.id = t.dest_id
+               ORDER BY t.rowid DESC LIMIT ?""", (limit,)
+        ).fetchall()
+        return [self._tx_dict(r) for r in rows]
+
+    @_locked
+    def stats(self) -> dict:
+        row = self.conn.execute(
+            """SELECT COUNT(*) AS n,
+                      COALESCE(SUM(CASE WHEN status != 'declined' THEN amount END), 0) AS volume,
+                      COALESCE(SUM(status = 'flagged'), 0) AS flagged,
+                      COALESCE(SUM(status = 'declined'), 0) AS declined,
+                      COALESCE(SUM(CASE WHEN status = 'declined' THEN amount END), 0) AS blocked
+               FROM transactions"""
+        ).fetchone()
+        entries = self.conn.execute("SELECT COUNT(*) FROM entries").fetchone()[0]
+        return {"transactions": row["n"], "volume": row["volume"], "flagged": row["flagged"],
+                "declined": row["declined"], "blocked_amount": row["blocked"],
+                "entries": entries}
+
+    def reset(self) -> None:
+        with self._lock:
+            self.conn.execute("BEGIN IMMEDIATE")
+            for table in ("entries", "transactions", "accounts"):
+                self.conn.execute(f"DELETE FROM {table}")
+            self.conn.execute("COMMIT")
+
+    @_locked
     def statement(self, acc_id: str, limit: int = 100) -> list[dict]:
         self._account_row(acc_id)
         rows = self.conn.execute(
@@ -117,11 +176,17 @@ class Ledger:
             raise LedgerError("source and destination must differ")
         return self._post("transfer", source_id, dest_id, amount, idempotency_key, description)
 
+    @_locked
     def get_transaction(self, tx_id: str) -> dict:
         row = self.conn.execute("SELECT * FROM transactions WHERE id = ?", (tx_id,)).fetchone()
         if row is None:
             raise NotFound(f"transaction {tx_id} not found")
-        return self._tx_dict(row)
+        tx = self._tx_dict(row)
+        tx["entries"] = [dict(e) for e in self.conn.execute(
+            """SELECT e.account_id, a.name AS account_name, e.amount, e.currency
+               FROM entries e JOIN accounts a ON a.id = e.account_id
+               WHERE e.transaction_id = ? ORDER BY e.id""", (tx_id,))]
+        return tx
 
     @staticmethod
     def _tx_dict(row: sqlite3.Row) -> dict:
@@ -211,6 +276,7 @@ class Ledger:
         return {**self._tx_dict(row), "replayed": False}
 
     # ------------------------------------------------------------------ audit
+    @_locked
     def verify(self) -> dict:
         """Check the core double-entry invariant: every transaction nets to zero."""
         unbalanced = self.conn.execute(

@@ -11,6 +11,10 @@ FLAG_THRESHOLD = 40
 DECLINE_THRESHOLD = 70
 
 
+def _money(cents: int) -> str:
+    return f"${cents / 100:,.2f}"
+
+
 @dataclass
 class RiskConfig:
     large_amount: int = 500_000          # $5,000.00
@@ -44,7 +48,7 @@ def assess(conn: sqlite3.Connection, source: sqlite3.Row, amount: int,
     r = RiskResult()
 
     if amount >= cfg.large_amount:
-        r.add(40, f"large_amount: {amount} >= {cfg.large_amount}")
+        r.add(40, f"large_amount: {_money(amount)} is over the {_money(cfg.large_amount)} limit")
 
     recent = conn.execute(
         "SELECT COUNT(*) FROM transactions WHERE source_id = ? AND kind = 'transfer' "
@@ -52,13 +56,13 @@ def assess(conn: sqlite3.Connection, source: sqlite3.Row, amount: int,
         (source["id"], now - cfg.velocity_window_s),
     ).fetchone()[0]
     if recent >= cfg.velocity_max:
-        r.add(50, f"velocity: {recent} transfers in last {cfg.velocity_window_s}s")
+        r.add(50, f"velocity: {recent} transfers in the last {cfg.velocity_window_s}s")
 
     age = now - source["created_at"]
     if age < cfg.new_account_age_s and amount >= cfg.new_account_amount:
-        r.add(30, f"new_account: {int(age)}s old moving {amount}")
+        r.add(30, f"new_account: opened {int(age // 60)} min ago, moving {_money(amount)}")
 
     if balance > 0 and amount >= balance * cfg.drain_ratio:
-        r.add(20, f"account_drain: moving {amount / balance:.0%} of balance")
+        r.add(20, f"account_drain: moving {amount / balance:.0%} of the balance at once")
 
     return r

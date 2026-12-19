@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ledgerline · Payments ledger & fraud engine</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>◆</text></svg>">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <div class="logo">◆</div>
+    <div>
+      <h1>Ledgerline</h1>
+      <p class="sub">Double-entry payments ledger with a live fraud engine · built by <a href="https://github.com/shreeyashar23-prog" target="_blank" rel="noopener">Shreeya</a></p>
+    </div>
+  </div>
+  <div class="top-actions">
+    <div id="audit-pill" class="pill pill-ok" title="Every transaction's debits and credits sum to zero">
+      <span class="dot"></span><span id="audit-text">Checking books…</span>
+    </div>
+    <a class="btn ghost" href="/docs" target="_blank" rel="noopener">API docs</a>
+    <a class="btn ghost" href="https://github.com/shreeyashar23-prog/ledgerline" target="_blank" rel="noopener">GitHub</a>
+    <button class="btn ghost" id="reset-btn">Reset demo</button>
+  </div>
+</header>
+
+<section class="kpis">
+  <div class="kpi"><label>Volume settled</label><strong id="k-volume">$0.00</strong></div>
+  <div class="kpi"><label>Transactions</label><strong id="k-tx">0</strong></div>
+  <div class="kpi"><label>Ledger entries</label><strong id="k-entries">0</strong></div>
+  <div class="kpi warn"><label>Flagged for review</label><strong id="k-flagged">0</strong></div>
+  <div class="kpi bad"><label>Fraud blocked</label><strong id="k-blocked">$0.00</strong><small id="k-declined">0 declined</small></div>
+</section>
+
+<main class="grid">
+  <!-- Accounts -->
+  <section class="card">
+    <div class="card-head"><h2>Accounts</h2><span class="hint">balances are derived from entries, never stored</span></div>
+    <div id="accounts" class="accounts"></div>
+    <form id="open-form" class="inline-form">
+      <input id="open-name" placeholder="New account name" maxlength="40" required>
+      <button class="btn">Open</button>
+    </form>
+  </section>
+
+  <!-- Send + fraud lab -->
+  <section class="col">
+    <div class="card">
+      <div class="card-head"><h2>Send money</h2><span class="hint">every request carries an Idempotency-Key</span></div>
+      <form id="send-form" class="send">
+        <div class="row">
+          <label>From<select id="from"></select></label>
+          <label>To<select id="to"></select></label>
+        </div>
+        <div class="row">
+          <label>Amount (CAD)<input id="amount" type="number" min="0.01" step="0.01" value="18.50" required></label>
+          <label>Memo<input id="memo" maxlength="80" value="Pizza night 🍕" placeholder="What's it for?"></label>
+        </div>
+        <div class="row buttons">
+          <button class="btn primary" id="send-btn">Send payment</button>
+          <button type="button" class="btn" id="retry-btn" disabled title="Re-send the last request with the same Idempotency-Key">↻ Retry same request</button>
+        </div>
+      </form>
+      <div id="result" class="result empty">Send a payment to see the risk engine's decision.</div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><h2>Fraud lab</h2><span class="hint">run real attacks against the API</span></div>
+      <div class="lab">
+        <button class="scenario" data-scenario="burst">
+          <b>Card-testing burst</b><span>8 tiny $1 payments in seconds, like a fraudster testing a stolen card.</span></button>
+        <button class="scenario" data-scenario="takeover">
+          <b>Account takeover</b><span>A brand-new account gets $6,000 and tries to send it all out.</span></button>
+        <button class="scenario" data-scenario="wire">
+          <b>Big tuition payment</b><span>Shreeya pays $6,000 tuition. Legit, but large, so it gets a second look.</span></button>
+        <button class="scenario" data-scenario="race">
+          <b>Double-spend race</b><span>10 payments for 40% of Maya's balance fired at the exact same time.</span></button>
+      </div>
+      <div id="lab-log" class="lab-log"></div>
+    </div>
+  </section>
+
+  <!-- Feed -->
+  <section class="card feed-card">
+    <div class="card-head"><h2>Live ledger</h2><span class="hint"><span class="live-dot"></span>click a row for its journal entries</span></div>
+    <div id="feed" class="feed"></div>
+  </section>
+</main>
+
+<div id="drawer" class="drawer hidden" role="dialog" aria-modal="true">
+  <div class="drawer-panel">
+    <button class="close" id="drawer-close" aria-label="Close">×</button>
+    <div id="drawer-body"></div>
+  </div>
+</div>
+<div id="toasts" class="toasts"></div>
+
+<footer>Built by Shreeya · FastAPI · SQLite · vanilla JS · <a href="https://github.com/shreeyashar23-prog/ledgerline" target="_blank" rel="noopener">source</a></footer>
+<script src="/static/app.js"></script>
+</body>
+</html>

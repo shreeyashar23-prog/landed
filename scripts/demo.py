@@ -14,7 +14,7 @@ from ledgerline.db import connect  # noqa: E402
 from ledgerline.ledger import Ledger  # noqa: E402
 from ledgerline.main import create_app  # noqa: E402
 
-client = TestClient(create_app(Ledger(connect(":memory:"))))
+client = TestClient(create_app(Ledger(connect(":memory:")), demo=False))
 
 
 def show(label, resp):

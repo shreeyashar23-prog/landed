@@ -41,3 +41,29 @@ def test_conflicting_replay_is_409(client):
     r = client.post("/deposits", json={"account_id": a, "amount": 999},
                     headers={"Idempotency-Key": "d"})
     assert r.status_code == 409
+
+
+def test_dashboard_endpoints_and_demo_seed(ledger):
+    from fastapi.testclient import TestClient
+    from ledgerline.main import create_app
+
+    client = TestClient(create_app(ledger, demo=True))
+    names = [a["name"] for a in client.get("/accounts").json()]
+    assert names[0] == "Shreeya" and "Maya (roommate)" in names
+
+    stats = client.get("/stats").json()
+    assert stats["transactions"] > 0 and stats["audit"]["ok"] is True
+
+    feed = client.get("/transactions?limit=3").json()
+    assert len(feed) == 3 and "source_name" in feed[0]
+
+    tx = client.get(f"/transactions/{feed[0]['id']}").json()
+    assert sum(e["amount"] for e in tx["entries"]) == 0
+
+    assert client.get("/").status_code == 200
+    assert client.post("/demo/reset").status_code == 200
+    assert client.get("/stats").json()["audit"]["ok"] is True
+
+
+def test_reset_disabled_outside_demo_mode(client):
+    assert client.post("/demo/reset").status_code in (404, 405)
