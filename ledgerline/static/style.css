@@ -118,3 +118,53 @@ footer { padding: 30px 24px 60px; font-size: 13px; color: var(--ink-3); }
 }
 
 #j-title { font: 12px var(--sans); color: var(--ink-3); }
+
+/* ---------------------------------------------------------------- product page */
+.bar { display: flex; justify-content: space-between; align-items: baseline; padding-top: 18px; padding-bottom: 14px; border-bottom: 1px solid var(--rule); }
+.logo { font: 700 18px/1 var(--serif); letter-spacing: -.01em; }
+.logo::before { content: "₹"; color: var(--accent); margin-right: 3px; }
+.hero { padding-top: 44px; padding-bottom: 36px; }
+.hero h1 { font-size: 46px; max-width: 820px; }
+.hl { color: var(--accent); white-space: nowrap; }
+.ask { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 26px 0 18px; font-size: 18px; }
+.ask label { font: 500 20px var(--serif); }
+.ask .cad { font: 600 30px var(--mono); }
+.ask input { font: 600 30px var(--mono); width: 190px; padding: 6px 10px; border: 2px solid var(--ink); border-radius: 6px; }
+.answer { background: var(--card); border: 1px solid var(--rule); border-left: 4px solid var(--good); border-radius: 8px; padding: 16px 20px; margin-bottom: 18px; max-width: 820px; }
+.answer .big, .result .big { font: 500 24px/1.35 var(--serif); margin: 0 0 4px; }
+.answer .inr { color: var(--good); font-family: var(--mono); }
+.answer .vs { margin: 8px 0 0; color: var(--ink-2); font-size: 15px; }
+.answer .vs b { color: var(--ink); }
+.rows { display: grid; gap: 4px; margin: 6px 0 8px; }
+.rows .row { display: grid; grid-template-columns: 190px 110px 1fr 130px; gap: 14px; align-items: center; padding: 7px 10px; border-radius: 6px; background: var(--card); border: 1px solid var(--grid); }
+.rows .row.best { border-color: var(--good); background: #f3f9f4; }
+.rows .name small, .rows .gets small, .rows .keeps small { display: block; font: 11px var(--sans); color: var(--ink-3); }
+.rows .keeps, .rows .gets { font: 14px var(--mono); font-variant-numeric: tabular-nums; }
+.rows .gets { text-align: right; }
+.rows .track { height: 14px; display: flex; gap: 2px; }
+.rows .seg-fee { background: var(--fee); border-radius: 4px 0 0 4px; }
+.rows .seg-markup { background: var(--markup); border-radius: 0 4px 4px 0; }
+.rows .track > :only-child { border-radius: 4px; }
+.band { background: #f3efe5; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
+.receipt { display: flex; flex-wrap: wrap; gap: 12px 18px; align-items: end; margin: 14px 0; }
+.receipt label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--ink-2); }
+.receipt input { font: 15px var(--mono); width: 150px; padding: 6px 8px; }
+.receipt .btn { margin: 0; }
+.result { border-left: 4px solid var(--markup); }
+.result p { margin: 6px 0; }
+.maths-wrap { padding: 30px 24px 10px; }
+#maths > summary { list-style: none; cursor: pointer; display: flex; flex-direction: column; gap: 4px; padding: 18px 20px; border: 1px solid var(--ink); border-radius: 8px; background: var(--card); }
+#maths > summary::-webkit-details-marker { display: none; }
+#maths > summary > span:first-child { font: 600 22px var(--serif); }
+#maths > summary > span:first-child::after { content: " ↓"; color: var(--accent); }
+#maths[open] > summary > span:first-child::after { content: " ↑"; }
+.m { padding: 26px 0 12px; border-bottom: 1px solid var(--rule); }
+.m h3 { font-size: 22px; }
+h4 { font: 600 15px var(--serif); margin: 16px 0 4px; }
+.why { padding-top: 34px; padding-bottom: 10px; max-width: 760px; }
+.why p { font-size: 16px; color: var(--ink-2); }
+@media (max-width: 760px) {
+  .hero h1 { font-size: 32px; }
+  .rows .row { grid-template-columns: 1fr 1fr; }
+  .rows .track { grid-column: 1 / -1; order: 3; }
+}

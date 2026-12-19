@@ -1,28 +1,42 @@
-# Ledgerline
+# RupeeCheck
 
-**What it really costs to send money from Canada to India: real quotes, the fee hidden in the exchange rate, rate risk, and a double-entry ledger that records every transfer.**
+**Your bank keeps about ₹1,700 of every C$1,000 you send home to India. RupeeCheck shows you where it goes, and who'd give your family more.**
 
-Built by [Shreeya](https://github.com/shreeyashar23-prog) · Python · FastAPI · SQLite · vanilla JS + hand-drawn SVG charts · no maths libraries
+**[Try it live](https://shreeyashar23-prog.github.io/ledgerline/)** · rebuilt every morning with that day's Bank of Canada rate and fresh provider quotes
 
 ![CI](https://github.com/shreeyashar23-prog/ledgerline/actions/workflows/ci.yml/badge.svg)
 
-![Ledgerline demo](docs/demo.gif)
+![RupeeCheck demo](docs/demo.gif)
 
-▶ **[Watch the demo video (MP4)](docs/demo.mp4)**
+[Watch the demo video (MP4)](docs/demo.mp4)
 
 ---
 
+## What it does
+
+Type how much you're sending. You get one answer: who to send it with, how many rupees your family actually receives, and how much more that is than the worst option.
+
+> **I'm sending C$1,000**
+> Send with Western Union. Your family gets ₹63,747. That's ₹1,712 more than Royal Bank of Canada, which charges no fee but keeps C$31.72 in the exchange rate.
+
+Already sent money? Type in the numbers from your receipt. It looks up the real exchange rate for that day and tells you what was kept from you.
+
+> **Sent C$1,000 on 19 Nov 2026, no fee, they received ₹63,084**
+> Kept from you in the exchange rate: C$31.66 (3.17%). The real rate that day was ₹65.15; you got ₹63.08. At today's prices, Western Union would have delivered ₹1,738 more.
+
+And it answers the question every family argues about: *should we wait for a better rate?* (Short version: nobody can predict it, and a typical month's move is smaller than the gap between providers. Pick the cheap one and send when you need to.)
+
 ## Why I built this
 
-My family sends money from Canada to relatives in India. Every app and bank says something like "no fee" or "great rate", and it's hard to tell what a transfer actually costs. So I measured it.
+My family sends money from Canada to relatives in India. Every app and bank says "no fee" or "great rate", and it's hard to tell what a transfer actually costs.
 
-Every provider quotes two numbers: a **fee** and an **exchange rate**. The fee is easy to see. The rate hides a second fee: the gap between the rate you get and the **mid-market rate**, the rate banks trade at with each other. Ledgerline puts both on the same scale, then goes a step further and asks the questions my family actually asks: *Should we send it all now or split it up? Should we wait for a better rate? Can anyone predict where the rate is going?*
+The trick is that there are two fees. The one on the receipt, and the one hidden in the exchange rate: the gap between the rate you get and the **mid-market rate** that banks trade at with each other. The banks that advertise "no fee" turned out to be the most expensive, because they keep around 3% in the rate. I wanted something my own family could use in ten seconds, and that I could check line by line.
 
-## What the data says (quotes from 19 Dec 2026)
+## What I found (quotes from 19 Dec 2026)
 
 **Sending C$1,000:**
 
-| Provider | Visible fee | Hidden in the rate | Total cost | Recipient gets |
+| Provider | Visible fee | Hidden in the rate | Total cost | Family gets |
 |---|---:|---:|---:|---:|
 | Western Union | C$0.00 | C$4.99 (0.50%) | **C$4.99** | ₹63,747 |
 | Remitly | C$0.00 | C$6.19 (0.62%) | C$6.19 | ₹63,670 |
@@ -33,25 +47,17 @@ Every provider quotes two numbers: a **fee** and an **exchange rate**. The fee i
 | Royal Bank of Canada | C$0.00 | C$31.72 (3.17%) | C$31.72 | ₹62,035 |
 | OFX | C$15.00 | C$31.93 (3.24%) | C$46.93 | ₹61,060 |
 
-- **"No fee" is the most expensive kind of fee.** Both big banks charge C$0 upfront and keep about 3.2% in the rate, so the family in India gets **₹1,709 less** than with the cheapest option on a C$1,000 transfer.
-- **The cheapest provider depends on the amount.** Below about C$420 WorldRemit wins (its fee is small and its rate is almost mid-market); from there to C$10,000, Western Union's 0.5% markup with no fee wins; at C$10,000 Remitly's better high-amount rate takes over.
-- **Over a year it adds up.** C$500 a month through a big bank loses **C$190** to the exchange rate. The same twelve transfers at today's Western Union pricing would cost about **C$30**.
-- **Splitting a transfer doesn't pay.** Replaying every start day since 2017, splitting C$2,000 into two Wise transfers a week apart beat sending it all at once only **41%** of the time, and lost ₹94 on average, mostly to the extra fee.
-- **Nobody can predict the rate.** Four forecasting rules, tested walk-forward on every week since 2018: none beat "the rate won't change".
+- **"No fee" is the most expensive kind of fee.** Both big banks charge C$0 upfront and keep about 3.2% in the rate.
+- **The cheapest provider depends on the amount.** Below about C$420 WorldRemit wins; from there to C$10,000, Western Union; at C$10,000 Remitly takes over.
+- **Over a year it adds up.** C$500 a month through a big bank loses **C$190** to the exchange rate, against about **C$30** at today's cheapest pricing.
+- **Splitting a transfer doesn't pay.** Replaying every start day since 2017, splitting C$2,000 into two Wise transfers a week apart beat sending it all at once only **41%** of the time.
+- **Nobody can predict the rate.** Four forecasting rules, tested on every week since 2018: none beat "the rate won't change".
 
-## What's on the dashboard
+These numbers are from one snapshot. The live site recomputes them every day, so they will drift.
 
-1. **Where the money goes.** Pick an amount; every provider's cost split into fee and hidden markup, with the full calculation shown for any provider you click.
-2. **Cheapest at every amount.** Cost curves from C$100 to C$10,000 and the exact amounts where the cheapest provider changes.
-3. **How much the rate moves.** Ten years of daily Bank of Canada rates, volatility (plain and EWMA), worst drawdown, and a histogram showing the daily moves are fat-tailed.
-4. **Send now or split?** Expected rupees and a 90% range for each plan, from exact lognormal formulas, plus a historical backtest of every possible start day.
-5. **Waiting for a better rate.** The probability the rate reaches your target within N days, from a closed-form formula, checked against how often it actually happened.
-6. **Can anyone predict it?** A walk-forward forecasting contest scored with RMSE and Theil's U.
-7. **The family ledger.** Record a transfer; it's booked in double entry with the fee and the hidden markup in their own accounts.
+## How it works (the maths)
 
-## The maths
-
-All of it is written by hand in `ledgerline/remit/` using only Python's standard library, so every formula is readable in the code.
+Everything is written by hand in `ledgerline/remit/` using only Python's standard library, and ported line for line to `static/remit.js` so the website can run it in your browser. A parity test feeds the same inputs to both and checks they agree. On the site, all of this sits behind **Show me the maths**.
 
 ### 1. True cost of a transfer (`costs.py`)
 
@@ -91,7 +97,7 @@ A plan sends pieces at days `t₁…tₙ`; each piece delivers `wₖ · S(tₖ)`
 Var(average log rate) ≈ σ²Δ · (n − 1)(2n − 1) / (6n)     using Σᵢⱼ min(i, j) = (n − 1)n(2n − 1)/6
 ```
 
-The dashboard picks the plan with the best `E − z·SD`; `z = 1.645` means "best outcome you beat 95% of the time".
+The page picks the plan with the best `E − z·SD`; `z = 1.645` means "best outcome you beat 95% of the time".
 
 ### 4. Will the rate hit my target? (`timing.py`)
 
@@ -107,7 +113,7 @@ P = Φ((μT − b) / (σ√T)) + e^{2μb/σ²} · Φ((−b − μT) / (σ√T))
 
 Four models, each fitted only on data before the day it forecasts: no change (random walk), trend (last year's average daily move), AR(1) on daily returns by least squares, and mean reversion to a 20-day average. Scored on RMSE, MAE, directional accuracy, and Theil's U (model RMSE ÷ random-walk RMSE). On CAD/INR, U is above 1 for every model at both 1-week and 1-month horizons.
 
-## The ledger
+## The ledger underneath
 
 A transfer to India touches two currencies, and the ledger books it so that **each currency balances separately**. For C$1,000 with a C$5 fee at a rate 1% under mid (mid ₹64.00, rate ₹63.36):
 
@@ -119,7 +125,7 @@ A transfer to India touches two currencies, and the ledger books it so that **ea
 | Currency conversion (clearing) | +985.05 | −63,043.20 |
 | Relatives in India | | +63,043.20 |
 
-The conversion account is valued at the mid-market rate, so whatever the provider kept by giving a worse rate falls out as its own line. The total ever lost to markups is simply the balance of one account. Everything from the original Ledgerline still applies:
+The conversion account is valued at the mid-market rate, so whatever the provider kept by giving a worse rate falls out as its own line. The total ever lost to markups is simply the balance of one account. The ledger itself is built like a payments backend:
 
 - **Integer money:** cents and paise, never floats. Rates are stored as exact decimal strings and rounded once, banker's rounding.
 - **Idempotency keys** on every write: a retried request returns the original transfer; reusing a key for a different request is `409 Conflict`.
@@ -127,36 +133,42 @@ The conversion account is valued at the mid-market rate, so whatever the provide
 - **Rules-based risk checks** (large amount, velocity, new account, account drain) with plain-English reasons.
 - **`/audit`** proves every transaction nets to zero in every currency.
 
-## Data and its limits
+## Known issues
 
-- **Exchange rates:** Bank of Canada series `FXINRCAD` (daily average, CAD per rupee, five decimals), inverted to rupees per CAD. 2,486 trading days, Jan 2017 to Dec 2026. The rounding limits precision to about ±0.03%, far below the ~0.35% typical daily move. Refresh with `python scripts/fetch_rates.py`.
-- **Provider quotes:** a snapshot of 57 quotes from 8 providers at 8 amounts, from Wise's public comparison feed, which records the fee and rate each provider quoted and when. **Wise is one of the providers being compared**, so I keep the raw numbers and timestamps (`data/quotes_cad_inr.json`) and cross-check its mid-market rate (₹64.07) against the Bank of Canada's (₹63.98 the day before). Quotes go stale fast; refresh with `python scripts/fetch_quotes.py`.
-- **Assumptions:** a provider's markup stays the same when the mid-market rate moves; the "what if" savings re-price past transfers at today's fees and markups; the timing model is a random walk with drift and constant volatility, which the fat tails and the target-rate check show is only an approximation.
+- **Quotes come from Wise's public comparison feed**, and Wise is one of the providers being compared. I keep the raw numbers and timestamps (`data/quotes_cad_inr.json`) and cross-check its mid-market rate against the Bank of Canada's; they agree to within about 0.15%.
+- **The receipt checker uses the Bank of Canada's daily average.** The real rate at the minute you sent can differ by a few tenths of a percent, so small results (under about 0.3%) are within noise.
+- **Only 8 providers at 8 amounts.** Prices between those amounts are interpolated, and promotions for first transfers aren't captured.
+- **The timing model is a random walk with constant volatility.** Real CAD/INR returns are fat-tailed, and the model says 55% where history says 43% for a 1% rise in a month. Both numbers are shown.
+- If a data source is down when the site rebuilds, it falls back to the last committed snapshot and the date at the top of the page says so.
 - Not financial advice.
 
-## Run it
+## What's next
+
+- Other corridors families use (USD and GBP to INR, CAD to PHP).
+- Upload a photo of a receipt instead of typing the numbers.
+- Track quotes over time to see which providers change their markup when the rupee moves.
+
+## Run it yourself
 
 ```bash
 git clone https://github.com/shreeyashar23-prog/ledgerline && cd ledgerline
 python -m venv .venv && source .venv/bin/activate     # Windows: .venv\Scripts\activate
 pip install -r requirements-dev.txt
 
-uvicorn ledgerline.main:app --reload
+uvicorn ledgerline.main:app --reload     # http://localhost:8000, includes the family ledger
+python scripts/build_site.py             # or build the static site into site/
+pytest -q                                # 58 tests (5 check the Python and JavaScript maths agree)
 ```
 
-Open **http://localhost:8000** for the dashboard or **http://localhost:8000/docs** for the API.
+Refresh the data with `python scripts/fetch_rates.py` (Bank of Canada) and `python scripts/fetch_quotes.py` (provider quotes). The local server starts with clearly labelled sample data; set `LEDGERLINE_DEMO=0` to start empty.
 
-```bash
-pytest -q                  # 53 tests
-python scripts/demo.py     # the headline numbers in your terminal
-```
-
-The dashboard starts with clearly labelled sample data (C$500 a month through a big bank). Set `LEDGERLINE_DEMO=0` to start empty.
+The live site is built by `.github/workflows/pages.yml` every morning: fetch rates, fetch quotes, build, deploy to GitHub Pages. It never commits, so the repo history stays clean.
 
 ## API
 
 | Method | Path | What it does |
 |---|---|---|
+| `GET` | `/data.json` | Everything the page needs: quotes, rates, risk stats (the page does the rest in your browser) |
 | `GET` | `/api/compare?amount=1000` | Every provider's fee, markup and total cost, cheapest first |
 | `GET` | `/api/curves` | Cost curves C$100 to C$10,000 and where the cheapest provider changes |
 | `GET` | `/api/market` | Rate history, volatility by window, rolling volatility, return histogram, forecast scores |
@@ -183,8 +195,9 @@ ledgerline/
     forecast.py    walk-forward forecasting contest
     providers.py   loads the quote snapshot
     service.py     turns results into JSON for the API
-  static/          dashboard: HTML, CSS, and hand-written SVG charts
+    site.py        everything the website needs, as one data.json
+  static/          the website: HTML, CSS, remit.js (the maths in JS), hand-written SVG charts
 data/              Bank of Canada rates and the quote snapshot
-scripts/           data refresh scripts and a terminal demo
-tests/             53 tests: maths against algebra and simulation, ledger invariants, API
+scripts/           data refresh scripts, site builder and a terminal demo
+tests/             58 tests: maths against algebra and simulation, ledger invariants, API, Python/JS parity
 ```

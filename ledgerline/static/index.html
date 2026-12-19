@@ -3,174 +3,186 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Ledgerline · Canada → India</title>
-<link rel="stylesheet" href="/static/style.css">
+<title>RupeeCheck · what it really costs to send money to India</title>
+<meta name="description" content="Type an amount and see which provider gives your family the most rupees, and what banks hide in the exchange rate.">
+<link rel="stylesheet" href="static/style.css">
 </head>
 <body>
-<header class="masthead">
-  <div class="wrap">
-    <p class="kicker">Ledgerline</p>
-    <h1>What it really costs to send money from Canada to India</h1>
-    <p class="dek">Every provider quotes a fee and an exchange rate. The rate hides a second fee. This page
-      measures both against the mid-market rate, using real quotes and ten years of Bank of Canada data,
-      and records every transfer in a double-entry ledger.</p>
-    <div class="ticker" id="ticker"></div>
-  </div>
-  <nav class="wrap toc">
-    <a href="#compare">1 · Where the money goes</a>
-    <a href="#curves">2 · Cheapest at every amount</a>
-    <a href="#risk">3 · How much the rate moves</a>
-    <a href="#timing">4 · Send now or split?</a>
-    <a href="#target">5 · Waiting for a better rate</a>
-    <a href="#forecast">6 · Can anyone predict it?</a>
-    <a href="#ledger">7 · The family ledger</a>
-  </nav>
+<header class="bar wrap">
+  <span class="logo">RupeeCheck</span>
+  <span class="small" id="freshness"></span>
 </header>
 
-<main class="wrap">
+<main>
+<section class="hero wrap">
+  <h1 id="hook">What does it really cost to send money home?</h1>
+  <p class="dek">Every provider charges you twice: a fee you can see, and a worse exchange rate you can't.
+    Type an amount to see who gives your family in India the most rupees.</p>
 
-<section id="compare">
-  <h2><span class="num">1</span> Where the money goes</h2>
-  <div class="controls">
-    <label>I want to send <span class="cad-input">C$<input id="amount" type="number" min="50" max="100000" step="50" value="1000"></span></label>
-    <div class="chips" id="amount-chips"></div>
-  </div>
-  <p class="lede" id="compare-lede"></p>
-  <div class="legend"><span class="key fee"></span>Visible fee <span class="key markup"></span>Hidden in the exchange rate</div>
-  <div id="cost-bars" class="bars"></div>
-  <table class="data" id="compare-table">
-    <thead><tr><th>Provider</th><th>Fee</th><th>Their rate</th><th>Markup</th><th>Total cost</th><th>Recipient gets</th><th>vs best</th></tr></thead>
-    <tbody></tbody>
-  </table>
-  <details class="maths" open>
-    <summary>The maths for <b id="maths-provider"></b></summary>
-    <div id="maths-body"></div>
-  </details>
-  <p class="source" id="compare-source"></p>
+  <form class="ask" id="ask" autocomplete="off">
+    <label for="amount">I'm sending</label>
+    <span class="cad">C$</span><input id="amount" type="number" inputmode="decimal" min="50" max="100000" step="any" value="1000">
+    <span class="small">from Canada to India</span>
+  </form>
+
+  <div class="answer" id="answer"></div>
+  <div class="legend"><span class="key fee"></span>Fee you can see <span class="key markup"></span>Kept in the exchange rate</div>
+  <div class="rows" id="rows"></div>
+  <p class="source" id="answer-source"></p>
 </section>
 
-<section id="curves">
-  <h2><span class="num">2</span> Cheapest at every amount</h2>
-  <p class="lede">A flat fee hurts small transfers; a markup hurts big ones. Total cost as a share of the amount,
-    for every amount from C$100 to C$10,000. The dark line is the cheapest option at each amount.</p>
-  <div class="controls"><label>Highlight <select id="curve-provider"></select></label></div>
-  <div id="curve-chart" class="chart"></div>
-  <ul class="switches" id="switches"></ul>
-</section>
-
-<section id="risk">
-  <h2><span class="num">3</span> How much the rate moves</h2>
-  <div class="controls"><div class="seg" id="window-seg"></div></div>
-  <div class="tiles" id="risk-tiles"></div>
-  <div id="history-chart" class="chart"></div>
-  <div class="two">
-    <div>
-      <h3>Daily moves are fat-tailed</h3>
-      <p class="small">Bars: how often each size of daily move happened. Line: what a normal distribution with the
-        same mean and spread predicts. <span id="kurt"></span></p>
-      <div id="hist-chart" class="chart short"></div>
-    </div>
-    <div>
-      <h3>Volatility comes in waves</h3>
-      <p class="small">Annualised volatility over a rolling 21-trading-day window. This is why the page also shows an
-        exponentially weighted (EWMA, λ = 0.94) estimate, which reacts faster to calm and stormy periods.</p>
-      <div id="rollvol-chart" class="chart short"></div>
-    </div>
+<section class="band" id="check">
+  <div class="wrap">
+    <h2>Check a transfer you already made</h2>
+    <p class="lede">Take the numbers off any receipt. We look up the real exchange rate for that day and show what was kept from you.</p>
+    <form class="receipt card" id="receipt" autocomplete="off">
+      <label>Date sent <input id="r-date" type="date" required></label>
+      <label>You sent C$ <input id="r-amount" type="number" step="any" min="1" required value="1000"></label>
+      <label>Fee C$ <input id="r-fee" type="number" step="any" min="0" value="0"></label>
+      <label>They received ₹ <input id="r-received" type="number" step="any" min="1" required value="62000"></label>
+      <button class="btn" type="submit">Check it</button>
+    </form>
+    <div id="r-result"></div>
   </div>
 </section>
 
-<section id="timing">
-  <h2><span class="num">4</span> Send it all now, or split it over a few weeks?</h2>
-  <p class="lede">Sending today locks in today's rate: no surprises. Splitting means later pieces get whatever the rate is then.
-    It only pays if the rupee keeps weakening and the extra fees don't eat the gain.</p>
-  <div class="controls wrapctl">
-    <label>Amount C$<input id="t-amount" type="number" min="100" step="100" value="2000"></label>
-    <label>Provider <select id="t-provider"></select></label>
-    <label>Up to <input id="t-pieces" type="number" min="2" max="8" value="4"> transfers</label>
-    <label><input id="t-gap" type="number" min="1" max="30" value="5"> trading days apart</label>
-    <label>Estimate drift and volatility from <select id="t-window"><option value="1y">last year</option><option value="3y" selected>last 3 years</option><option value="5y">last 5 years</option><option value="all">all 10 years</option></select></label>
-    <label>I care about <select id="t-z"><option value="0">the average outcome</option><option value="1">a bad month (1 s.d.)</option><option value="1.645" selected>a 1-in-20 bad outcome</option></select></label>
-  </div>
-  <p class="verdict" id="t-verdict"></p>
-  <table class="data" id="t-table">
-    <thead><tr><th>Plan</th><th>Fees</th><th>Expected ₹</th><th>Spread (s.d.)</th><th>Bad case (5%)</th><th>Good case (95%)</th></tr></thead>
-    <tbody></tbody>
-  </table>
-  <div id="t-fan" class="chart short"></div>
-  <h3>What actually happened, 2017 to today</h3>
-  <p class="small">For every possible start day in the data, we compare sending it all that day against splitting it.</p>
-  <table class="data" id="bt-table">
-    <thead><tr><th>Plan</th><th>Start days tested</th><th>Split came out ahead</th><th>Average difference</th><th>Worst 5%</th><th>Best 5%</th></tr></thead>
-    <tbody></tbody>
-  </table>
-  <details class="maths">
-    <summary>The maths</summary>
-    <div id="t-maths"></div>
-  </details>
+<section class="wrap" id="when">
+  <h2>Should I wait for a better rate, or split it up?</h2>
+  <div class="tiles" id="when-tiles"></div>
+  <p class="lede" id="when-text"></p>
 </section>
 
-<section id="target">
-  <h2><span class="num">5</span> Waiting for a better rate</h2>
-  <p class="lede">"I'll send when it gets a bit better." How likely is that to happen?</p>
-  <div class="controls wrapctl">
-    <label>If the rate rises <input id="g-rise" type="number" min="0.1" max="20" step="0.1" value="1"> %</label>
-    <label>within <input id="g-days" type="number" min="1" max="120" value="20"> trading days</label>
-    <label>using <select id="g-window"><option value="1y">last year</option><option value="3y" selected>last 3 years</option><option value="all">all 10 years</option></select></label>
-  </div>
-  <div class="tiles" id="g-tiles"></div>
-  <div id="cone-chart" class="chart"></div>
-  <details class="maths"><summary>The maths</summary><div id="g-maths"></div></details>
-</section>
-
-<section id="forecast">
-  <h2><span class="num">6</span> Can anyone predict the rate?</h2>
-  <p class="lede" id="f-lede"></p>
-  <div class="controls"><div class="seg" id="h-seg"></div></div>
-  <table class="data" id="f-table">
-    <thead><tr><th>Model</th><th>What it assumes</th><th>Avg error (₹)</th><th>RMSE (₹)</th><th>Right direction</th><th>vs "no change"</th></tr></thead>
-    <tbody></tbody>
-  </table>
-  <p class="small">Walk-forward test: each model only sees data up to the day it forecasts from, and is re-fitted as it moves forward
-    through history. "vs no change" is Theil's U: the model's RMSE divided by the RMSE of assuming the rate stays put. Below 1 would beat it.</p>
-</section>
-
-<section id="ledger">
-  <h2><span class="num">7</span> The family ledger</h2>
-  <p class="lede">Every transfer is booked as double entry. The fee and the hidden markup land in their own accounts, so the
-    total ever lost to each is a ledger balance, not a guess. <span class="tag">Sample data: C$500 a month through a big bank.</span></p>
+<section class="wrap" id="ledger" hidden>
+  <h2>Your transfers</h2>
+  <p class="lede">Every transfer is booked in double entry. The fee and the amount kept in the rate each land in their own account,
+    so the total you've ever lost to each is an account balance, not an estimate. <span class="tag" id="sample-tag">Sample data: C$500 a month through a big bank.</span></p>
   <div class="tiles" id="l-tiles"></div>
   <div class="two">
     <form id="l-form" class="card">
       <h3>Record a transfer</h3>
       <label>Provider <select id="l-provider"></select></label>
-      <label>Amount C$<input id="l-amount" type="number" min="1" step="0.01" value="500"></label>
-      <label>Fee C$<input id="l-fee" type="number" min="0" step="0.01"></label>
-      <label>Their rate ₹<input id="l-rate" type="text" inputmode="decimal"></label>
-      <label>Mid-market ₹<input id="l-mid" type="text" inputmode="decimal"></label>
-      <p class="small">Fee and rates are pre-filled from today's quotes. Type in the numbers from your own receipt to record a real one.</p>
+      <label>Amount C$ <input id="l-amount" type="number" min="1" step="0.01" value="500"></label>
+      <label>Fee C$ <input id="l-fee" type="number" min="0" step="0.01"></label>
+      <label>Their rate ₹ <input id="l-rate" type="text" inputmode="decimal"></label>
+      <label>Real rate ₹ <input id="l-mid" type="text" inputmode="decimal"></label>
       <button type="submit" class="btn">Book it</button>
       <p class="small" id="l-msg"></p>
     </form>
     <div class="card">
-      <h3>Journal entries <span class="small" id="j-title"></span></h3>
-      <table class="data journal" id="journal"><thead><tr><th>Account</th><th>CAD</th><th>INR</th></tr></thead><tbody></tbody></table>
+      <h3>How it's booked <span class="small" id="j-title"></span></h3>
+      <table class="data journal" id="journal"><thead><tr><th>Account</th><th class="n">CAD</th><th class="n">INR</th></tr></thead><tbody></tbody></table>
       <p class="small" id="j-check"></p>
     </div>
   </div>
   <table class="data" id="l-table">
-    <thead><tr><th>Date</th><th>Provider</th><th>Sent</th><th>Fee</th><th>Hidden markup</th><th>Delivered</th><th>Cost %</th></tr></thead>
+    <thead><tr><th>Date</th><th>Provider</th><th class="n">Sent</th><th class="n">Fee</th><th class="n">Kept in rate</th><th class="n">Delivered</th><th class="n">Cost</th></tr></thead>
     <tbody></tbody>
   </table>
   <p class="small" id="l-audit"></p>
 </section>
 
+<section class="wrap maths-wrap">
+  <details id="maths">
+    <summary><span>Show me the maths</span><span class="small">cost curves · volatility · send now vs split · target-rate odds · forecasting test</span></summary>
+
+    <div class="m">
+      <h3>1. The formula</h3>
+      <div class="eq" id="m-formula"></div>
+    </div>
+
+    <div class="m">
+      <h3>2. Cheapest at every amount</h3>
+      <p class="small">Total cost as a share of the amount, C$100 to C$10,000. A flat fee hurts small transfers; a percentage markup hurts big ones. The dark line is the cheapest option at each amount.</p>
+      <div class="controls"><label>Highlight <select id="curve-provider"></select></label></div>
+      <div id="curve-chart" class="chart"></div>
+      <ul class="switches small" id="switches"></ul>
+    </div>
+
+    <div class="m">
+      <h3>3. How much the rate moves</h3>
+      <div class="controls"><div class="seg" id="window-seg"></div></div>
+      <div class="tiles" id="risk-tiles"></div>
+      <div id="history-chart" class="chart"></div>
+      <div class="two">
+        <div>
+          <h4>Daily moves are fat-tailed</h4>
+          <p class="small">Bars: how often each size of daily move happened. Dashed line: what a normal distribution with the same mean and spread predicts. <span id="kurt"></span></p>
+          <div id="hist-chart" class="chart short"></div>
+        </div>
+        <div>
+          <h4>Volatility comes in waves</h4>
+          <p class="small">Annualised volatility over a rolling 21-trading-day window, which is why we also track an exponentially weighted (EWMA, λ = 0.94) estimate.</p>
+          <div id="rollvol-chart" class="chart short"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="m">
+      <h3>4. Send it all now, or split it up?</h3>
+      <div class="controls wrapctl">
+        <label>Amount C$<input id="t-amount" type="number" min="100" step="100" value="2000"></label>
+        <label>Provider <select id="t-provider"></select></label>
+        <label>Up to <input id="t-pieces" type="number" min="2" max="8" value="4"> transfers</label>
+        <label><input id="t-gap" type="number" min="1" max="30" value="5"> trading days apart</label>
+        <label>Drift and volatility from <select id="t-window"><option value="1y">last year</option><option value="3y" selected>last 3 years</option><option value="5y">last 5 years</option><option value="all">all 10 years</option></select></label>
+        <label>Judge on <select id="t-z"><option value="0">the average outcome</option><option value="1">a 1 s.d. bad case</option><option value="1.645" selected>a 1-in-20 bad case</option></select></label>
+      </div>
+      <p class="verdict" id="t-verdict"></p>
+      <table class="data" id="t-table">
+        <thead><tr><th>Plan</th><th class="n">Fees</th><th class="n">Expected ₹</th><th class="n">Spread (s.d.)</th><th class="n">Bad case (5%)</th><th class="n">Good case (95%)</th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <div id="t-fan" class="chart short"></div>
+      <h4>What actually happened since 2017</h4>
+      <p class="small">For every possible start day in the data: sending it all that day vs splitting it.</p>
+      <table class="data" id="bt-table">
+        <thead><tr><th>Plan</th><th class="n">Start days</th><th class="n">Split came out ahead</th><th class="n">Average difference</th><th class="n">Worst 5%</th><th class="n">Best 5%</th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <div class="eq" id="t-maths"></div>
+    </div>
+
+    <div class="m">
+      <h3>5. Waiting for a better rate</h3>
+      <div class="controls wrapctl">
+        <label>If the rate rises <input id="g-rise" type="number" min="0.1" max="20" step="0.1" value="1"> %</label>
+        <label>within <input id="g-days" type="number" min="1" max="120" value="20"> trading days</label>
+        <label>using <select id="g-window"><option value="1y">last year</option><option value="3y" selected>last 3 years</option><option value="all">all 10 years</option></select></label>
+      </div>
+      <div class="tiles" id="g-tiles"></div>
+      <div id="cone-chart" class="chart"></div>
+      <div class="eq" id="g-maths"></div>
+    </div>
+
+    <div class="m">
+      <h3>6. Can anyone predict the rate?</h3>
+      <p class="small" id="f-lede"></p>
+      <div class="controls"><div class="seg" id="h-seg"></div></div>
+      <table class="data" id="f-table">
+        <thead><tr><th>Model</th><th>What it assumes</th><th class="n">Avg error (₹)</th><th class="n">RMSE (₹)</th><th class="n">Right direction</th><th class="n">vs "no change"</th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <p class="small">Walk-forward test: each model only sees data up to the day it forecasts from. "vs no change" is Theil's U, the model's RMSE divided by the RMSE of assuming the rate stays put. Below 1 would beat it.</p>
+    </div>
+  </details>
+</section>
+
+<section class="wrap why">
+  <h2>Why I built this</h2>
+  <p>My family sends money from Canada to relatives in India. Every bank and app says "no fee" or "great rate", and none of them
+    tell you what a transfer actually costs. So I measured it, with the provider's real quotes and the Bank of Canada's real rates.</p>
+  <p>The biggest surprise: the "no fee" options were the most expensive. The cost doesn't disappear; it moves into the exchange rate, where it's harder to see.</p>
+</section>
 </main>
+
 <footer class="wrap">
-  <p>Built by <a href="https://github.com/shreeyashar23-prog">shreeyashar23-prog</a>. Rates: Bank of Canada.
-    Quotes: snapshot from Wise's public comparison feed (see README for its limits). Not financial advice.</p>
+  <p>Made by <a href="https://github.com/shreeyashar23-prog">shreeyashar23-prog</a> ·
+    <a href="https://github.com/shreeyashar23-prog/ledgerline">Source on GitHub</a> ·
+    Rates: Bank of Canada · Quotes: Wise's public comparison feed (Wise is one of the providers compared; see the README) · Not financial advice.</p>
 </footer>
 <div id="tip" class="tip" hidden></div>
-<script src="/static/charts.js"></script>
-<script src="/static/app.js"></script>
+<script src="static/remit.js"></script>
+<script src="static/charts.js"></script>
+<script src="static/app.js"></script>
 </body>
 </html>

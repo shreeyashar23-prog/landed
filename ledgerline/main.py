@@ -9,7 +9,7 @@ from pydantic import BaseModel, Field
 
 from .db import connect
 from .ledger import Ledger, LedgerError
-from .remit import service
+from .remit import service, site
 from .seed import seed
 
 STATIC = Path(__file__).parent / "static"
@@ -139,6 +139,12 @@ def create_app(ledger: Ledger | None = None, demo: bool | None = None) -> FastAP
                 "what_if": service.what_if(rows)}
 
     # -------------------------------------------------------------- analysis
+    @app.get("/data.json", include_in_schema=False)
+    def page_data():
+        if not hasattr(app.state, "page_data"):
+            app.state.page_data = {**site.build(), "ledger": True}
+        return app.state.page_data
+
     @app.get("/api/market")
     def market():
         return service.market()
