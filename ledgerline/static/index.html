@@ -1,103 +1,176 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Ledgerline · Payments ledger & fraud engine</title>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>◆</text></svg>">
+<title>Ledgerline · Canada → India</title>
 <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
-<header class="top">
-  <div class="brand">
-    <div class="logo">◆</div>
-    <div>
-      <h1>Ledgerline</h1>
-      <p class="sub">Double-entry payments ledger with a live fraud engine · built by <a href="https://github.com/shreeyashar23-prog" target="_blank" rel="noopener">Shreeya</a></p>
-    </div>
+<header class="masthead">
+  <div class="wrap">
+    <p class="kicker">Ledgerline</p>
+    <h1>What it really costs to send money from Canada to India</h1>
+    <p class="dek">Every provider quotes a fee and an exchange rate. The rate hides a second fee. This page
+      measures both against the mid-market rate, using real quotes and ten years of Bank of Canada data,
+      and records every transfer in a double-entry ledger.</p>
+    <div class="ticker" id="ticker"></div>
   </div>
-  <div class="top-actions">
-    <div id="audit-pill" class="pill pill-ok" title="Every transaction's debits and credits sum to zero">
-      <span class="dot"></span><span id="audit-text">Checking books…</span>
-    </div>
-    <a class="btn ghost" href="/docs" target="_blank" rel="noopener">API docs</a>
-    <a class="btn ghost" href="https://github.com/shreeyashar23-prog/ledgerline" target="_blank" rel="noopener">GitHub</a>
-    <button class="btn ghost" id="reset-btn">Reset demo</button>
-  </div>
+  <nav class="wrap toc">
+    <a href="#compare">1 · Where the money goes</a>
+    <a href="#curves">2 · Cheapest at every amount</a>
+    <a href="#risk">3 · How much the rate moves</a>
+    <a href="#timing">4 · Send now or split?</a>
+    <a href="#target">5 · Waiting for a better rate</a>
+    <a href="#forecast">6 · Can anyone predict it?</a>
+    <a href="#ledger">7 · The family ledger</a>
+  </nav>
 </header>
 
-<section class="kpis">
-  <div class="kpi"><label>Volume settled</label><strong id="k-volume">$0.00</strong></div>
-  <div class="kpi"><label>Transactions</label><strong id="k-tx">0</strong></div>
-  <div class="kpi"><label>Ledger entries</label><strong id="k-entries">0</strong></div>
-  <div class="kpi warn"><label>Flagged for review</label><strong id="k-flagged">0</strong></div>
-  <div class="kpi bad"><label>Fraud blocked</label><strong id="k-blocked">$0.00</strong><small id="k-declined">0 declined</small></div>
+<main class="wrap">
+
+<section id="compare">
+  <h2><span class="num">1</span> Where the money goes</h2>
+  <div class="controls">
+    <label>I want to send <span class="cad-input">C$<input id="amount" type="number" min="50" max="100000" step="50" value="1000"></span></label>
+    <div class="chips" id="amount-chips"></div>
+  </div>
+  <p class="lede" id="compare-lede"></p>
+  <div class="legend"><span class="key fee"></span>Visible fee <span class="key markup"></span>Hidden in the exchange rate</div>
+  <div id="cost-bars" class="bars"></div>
+  <table class="data" id="compare-table">
+    <thead><tr><th>Provider</th><th>Fee</th><th>Their rate</th><th>Markup</th><th>Total cost</th><th>Recipient gets</th><th>vs best</th></tr></thead>
+    <tbody></tbody>
+  </table>
+  <details class="maths" open>
+    <summary>The maths for <b id="maths-provider"></b></summary>
+    <div id="maths-body"></div>
+  </details>
+  <p class="source" id="compare-source"></p>
 </section>
 
-<main class="grid">
-  <!-- Accounts -->
-  <section class="card">
-    <div class="card-head"><h2>Accounts</h2><span class="hint">balances are derived from entries, never stored</span></div>
-    <div id="accounts" class="accounts"></div>
-    <form id="open-form" class="inline-form">
-      <input id="open-name" placeholder="New account name" maxlength="40" required>
-      <button class="btn">Open</button>
-    </form>
-  </section>
+<section id="curves">
+  <h2><span class="num">2</span> Cheapest at every amount</h2>
+  <p class="lede">A flat fee hurts small transfers; a markup hurts big ones. Total cost as a share of the amount,
+    for every amount from C$100 to C$10,000. The dark line is the cheapest option at each amount.</p>
+  <div class="controls"><label>Highlight <select id="curve-provider"></select></label></div>
+  <div id="curve-chart" class="chart"></div>
+  <ul class="switches" id="switches"></ul>
+</section>
 
-  <!-- Send + fraud lab -->
-  <section class="col">
-    <div class="card">
-      <div class="card-head"><h2>Send money</h2><span class="hint">every request carries an Idempotency-Key</span></div>
-      <form id="send-form" class="send">
-        <div class="row">
-          <label>From<select id="from"></select></label>
-          <label>To<select id="to"></select></label>
-        </div>
-        <div class="row">
-          <label>Amount (USD)<input id="amount" type="number" min="0.01" step="0.01" value="18.50" required></label>
-          <label>Memo<input id="memo" maxlength="80" value="Pizza night 🍕" placeholder="What's it for?"></label>
-        </div>
-        <div class="row buttons">
-          <button class="btn primary" id="send-btn">Send payment</button>
-          <button type="button" class="btn" id="retry-btn" disabled title="Re-send the last request with the same Idempotency-Key">↻ Retry same request</button>
-        </div>
-      </form>
-      <div id="result" class="result empty">Send a payment to see the risk engine's decision.</div>
+<section id="risk">
+  <h2><span class="num">3</span> How much the rate moves</h2>
+  <div class="controls"><div class="seg" id="window-seg"></div></div>
+  <div class="tiles" id="risk-tiles"></div>
+  <div id="history-chart" class="chart"></div>
+  <div class="two">
+    <div>
+      <h3>Daily moves are fat-tailed</h3>
+      <p class="small">Bars: how often each size of daily move happened. Line: what a normal distribution with the
+        same mean and spread predicts. <span id="kurt"></span></p>
+      <div id="hist-chart" class="chart short"></div>
     </div>
-
-    <div class="card">
-      <div class="card-head"><h2>Fraud lab</h2><span class="hint">run real attacks against the API</span></div>
-      <div class="lab">
-        <button class="scenario" data-scenario="burst">
-          <b>Card-testing burst</b><span>8 tiny $1 payments in seconds, like a fraudster testing a stolen card.</span></button>
-        <button class="scenario" data-scenario="takeover">
-          <b>Account takeover</b><span>A brand-new account gets $6,000 and tries to send it all out.</span></button>
-        <button class="scenario" data-scenario="wire">
-          <b>Big tuition payment</b><span>Alice pays $6,000 tuition. Legit, but large, so it gets a second look.</span></button>
-        <button class="scenario" data-scenario="race">
-          <b>Double-spend race</b><span>10 payments for 40% of Bob's balance fired at the exact same time.</span></button>
-      </div>
-      <div id="lab-log" class="lab-log"></div>
+    <div>
+      <h3>Volatility comes in waves</h3>
+      <p class="small">Annualised volatility over a rolling 21-trading-day window. This is why the page also shows an
+        exponentially weighted (EWMA, λ = 0.94) estimate, which reacts faster to calm and stormy periods.</p>
+      <div id="rollvol-chart" class="chart short"></div>
     </div>
-  </section>
-
-  <!-- Feed -->
-  <section class="card feed-card">
-    <div class="card-head"><h2>Live ledger</h2><span class="hint"><span class="live-dot"></span>click a row for its journal entries</span></div>
-    <div id="feed" class="feed"></div>
-  </section>
-</main>
-
-<div id="drawer" class="drawer hidden" role="dialog" aria-modal="true">
-  <div class="drawer-panel">
-    <button class="close" id="drawer-close" aria-label="Close">×</button>
-    <div id="drawer-body"></div>
   </div>
-</div>
-<div id="toasts" class="toasts"></div>
+</section>
 
-<footer>Built by Shreeya · FastAPI · SQLite · vanilla JS · <a href="https://github.com/shreeyashar23-prog/ledgerline" target="_blank" rel="noopener">source</a></footer>
+<section id="timing">
+  <h2><span class="num">4</span> Send it all now, or split it over a few weeks?</h2>
+  <p class="lede">Sending today locks in today's rate: no surprises. Splitting means later pieces get whatever the rate is then.
+    It only pays if the rupee keeps weakening and the extra fees don't eat the gain.</p>
+  <div class="controls wrapctl">
+    <label>Amount C$<input id="t-amount" type="number" min="100" step="100" value="2000"></label>
+    <label>Provider <select id="t-provider"></select></label>
+    <label>Up to <input id="t-pieces" type="number" min="2" max="8" value="4"> transfers</label>
+    <label><input id="t-gap" type="number" min="1" max="30" value="5"> trading days apart</label>
+    <label>Estimate drift and volatility from <select id="t-window"><option value="1y">last year</option><option value="3y" selected>last 3 years</option><option value="5y">last 5 years</option><option value="all">all 10 years</option></select></label>
+    <label>I care about <select id="t-z"><option value="0">the average outcome</option><option value="1">a bad month (1 s.d.)</option><option value="1.645" selected>a 1-in-20 bad outcome</option></select></label>
+  </div>
+  <p class="verdict" id="t-verdict"></p>
+  <table class="data" id="t-table">
+    <thead><tr><th>Plan</th><th>Fees</th><th>Expected ₹</th><th>Spread (s.d.)</th><th>Bad case (5%)</th><th>Good case (95%)</th></tr></thead>
+    <tbody></tbody>
+  </table>
+  <div id="t-fan" class="chart short"></div>
+  <h3>What actually happened, 2017 to today</h3>
+  <p class="small">For every possible start day in the data, we compare sending it all that day against splitting it.</p>
+  <table class="data" id="bt-table">
+    <thead><tr><th>Plan</th><th>Start days tested</th><th>Split came out ahead</th><th>Average difference</th><th>Worst 5%</th><th>Best 5%</th></tr></thead>
+    <tbody></tbody>
+  </table>
+  <details class="maths">
+    <summary>The maths</summary>
+    <div id="t-maths"></div>
+  </details>
+</section>
+
+<section id="target">
+  <h2><span class="num">5</span> Waiting for a better rate</h2>
+  <p class="lede">"I'll send when it gets a bit better." How likely is that to happen?</p>
+  <div class="controls wrapctl">
+    <label>If the rate rises <input id="g-rise" type="number" min="0.1" max="20" step="0.1" value="1"> %</label>
+    <label>within <input id="g-days" type="number" min="1" max="120" value="20"> trading days</label>
+    <label>using <select id="g-window"><option value="1y">last year</option><option value="3y" selected>last 3 years</option><option value="all">all 10 years</option></select></label>
+  </div>
+  <div class="tiles" id="g-tiles"></div>
+  <div id="cone-chart" class="chart"></div>
+  <details class="maths"><summary>The maths</summary><div id="g-maths"></div></details>
+</section>
+
+<section id="forecast">
+  <h2><span class="num">6</span> Can anyone predict the rate?</h2>
+  <p class="lede" id="f-lede"></p>
+  <div class="controls"><div class="seg" id="h-seg"></div></div>
+  <table class="data" id="f-table">
+    <thead><tr><th>Model</th><th>What it assumes</th><th>Avg error (₹)</th><th>RMSE (₹)</th><th>Right direction</th><th>vs "no change"</th></tr></thead>
+    <tbody></tbody>
+  </table>
+  <p class="small">Walk-forward test: each model only sees data up to the day it forecasts from, and is re-fitted as it moves forward
+    through history. "vs no change" is Theil's U: the model's RMSE divided by the RMSE of assuming the rate stays put. Below 1 would beat it.</p>
+</section>
+
+<section id="ledger">
+  <h2><span class="num">7</span> The family ledger</h2>
+  <p class="lede">Every transfer is booked as double entry. The fee and the hidden markup land in their own accounts, so the
+    total ever lost to each is a ledger balance, not a guess. <span class="tag">Sample data: C$500 a month through a big bank.</span></p>
+  <div class="tiles" id="l-tiles"></div>
+  <div class="two">
+    <form id="l-form" class="card">
+      <h3>Record a transfer</h3>
+      <label>Provider <select id="l-provider"></select></label>
+      <label>Amount C$<input id="l-amount" type="number" min="1" step="0.01" value="500"></label>
+      <label>Fee C$<input id="l-fee" type="number" min="0" step="0.01"></label>
+      <label>Their rate ₹<input id="l-rate" type="text" inputmode="decimal"></label>
+      <label>Mid-market ₹<input id="l-mid" type="text" inputmode="decimal"></label>
+      <p class="small">Fee and rates are pre-filled from today's quotes. Type in the numbers from your own receipt to record a real one.</p>
+      <button type="submit" class="btn">Book it</button>
+      <p class="small" id="l-msg"></p>
+    </form>
+    <div class="card">
+      <h3>Journal entries <span class="small" id="j-title"></span></h3>
+      <table class="data journal" id="journal"><thead><tr><th>Account</th><th>CAD</th><th>INR</th></tr></thead><tbody></tbody></table>
+      <p class="small" id="j-check"></p>
+    </div>
+  </div>
+  <table class="data" id="l-table">
+    <thead><tr><th>Date</th><th>Provider</th><th>Sent</th><th>Fee</th><th>Hidden markup</th><th>Delivered</th><th>Cost %</th></tr></thead>
+    <tbody></tbody>
+  </table>
+  <p class="small" id="l-audit"></p>
+</section>
+
+</main>
+<footer class="wrap">
+  <p>Built by <a href="https://github.com/shreeyashar23-prog">shreeyashar23-prog</a>. Rates: Bank of Canada.
+    Quotes: snapshot from Wise's public comparison feed (see README for its limits). Not financial advice.</p>
+</footer>
+<div id="tip" class="tip" hidden></div>
+<script src="/static/charts.js"></script>
 <script src="/static/app.js"></script>
 </body>
 </html>

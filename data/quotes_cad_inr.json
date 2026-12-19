@@ -1,0 +1,511 @@
+{
+ "corridor": "CAD->INR",
+ "fetched": "2026-12-19T20:35:33+00:00",
+ "source": "https://api.wise.com/v4/comparisons/",
+ "providers": [
+  {
+   "name": "OFX",
+   "type": "moneyTransferProvider",
+   "quotes": [
+    {
+     "amount": 250,
+     "fee": 15.0,
+     "rate": 61.9896947106,
+     "markup_pct": 3.2421,
+     "received_inr": 14567.58,
+     "collected": "2026-12-17T22:16:05.458920Z"
+    },
+    {
+     "amount": 500,
+     "fee": 15.0,
+     "rate": 61.9896947106,
+     "markup_pct": 3.2421,
+     "received_inr": 30065.0,
+     "collected": "2026-12-17T22:16:05.458920Z"
+    },
+    {
+     "amount": 1000,
+     "fee": 15.0,
+     "rate": 61.9896947106,
+     "markup_pct": 3.2421,
+     "received_inr": 61059.85,
+     "collected": "2026-12-17T22:16:05.458920Z"
+    },
+    {
+     "amount": 2000,
+     "fee": 15.0,
+     "rate": 61.9896947106,
+     "markup_pct": 3.2421,
+     "received_inr": 123049.54,
+     "collected": "2026-12-17T22:16:05.458920Z"
+    },
+    {
+     "amount": 3000,
+     "fee": 15.0,
+     "rate": 61.9896947106,
+     "markup_pct": 3.2421,
+     "received_inr": 185039.24,
+     "collected": "2026-12-17T22:16:05.458920Z"
+    },
+    {
+     "amount": 5000,
+     "fee": 15.0,
+     "rate": 61.9896947106,
+     "markup_pct": 3.2421,
+     "received_inr": 309018.63,
+     "collected": "2026-12-17T22:16:05.458920Z"
+    },
+    {
+     "amount": 10000,
+     "fee": 0.0,
+     "rate": 62.4663203099,
+     "markup_pct": 2.4981,
+     "received_inr": 624663.2,
+     "collected": "2026-12-17T22:16:05.458920Z"
+    }
+   ]
+  },
+  {
+   "name": "Remitly",
+   "type": "moneyTransferProvider",
+   "quotes": [
+    {
+     "amount": 100,
+     "fee": 1.99,
+     "rate": 63.64,
+     "markup_pct": 0.6662,
+     "received_inr": 6237.36,
+     "collected": "2026-12-19T19:40:59.872922Z"
+    },
+    {
+     "amount": 250,
+     "fee": 1.99,
+     "rate": 63.64,
+     "markup_pct": 0.6662,
+     "received_inr": 15783.36,
+     "collected": "2026-12-19T19:40:59.872922Z"
+    },
+    {
+     "amount": 500,
+     "fee": 0.0,
+     "rate": 63.64,
+     "markup_pct": 0.6662,
+     "received_inr": 31820.0,
+     "collected": "2026-12-19T19:40:59.872922Z"
+    },
+    {
+     "amount": 1000,
+     "fee": 0.0,
+     "rate": 63.67,
+     "markup_pct": 0.6194,
+     "received_inr": 63670.0,
+     "collected": "2026-12-19T19:40:59.872922Z"
+    },
+    {
+     "amount": 2000,
+     "fee": 0.0,
+     "rate": 63.67,
+     "markup_pct": 0.6194,
+     "received_inr": 127340.0,
+     "collected": "2026-12-19T19:40:59.872922Z"
+    },
+    {
+     "amount": 3000,
+     "fee": 0.0,
+     "rate": 63.67,
+     "markup_pct": 0.6194,
+     "received_inr": 191010.0,
+     "collected": "2026-12-19T19:40:59.872922Z"
+    },
+    {
+     "amount": 5000,
+     "fee": 0.0,
+     "rate": 63.74,
+     "markup_pct": 0.5101,
+     "received_inr": 318700.0,
+     "collected": "2026-12-19T19:40:59.872922Z"
+    },
+    {
+     "amount": 10000,
+     "fee": 0.0,
+     "rate": 63.79,
+     "markup_pct": 0.432,
+     "received_inr": 637900.0,
+     "collected": "2026-12-19T19:40:59.872922Z"
+    }
+   ]
+  },
+  {
+   "name": "Royal Bank of Canada",
+   "type": "bank",
+   "quotes": [
+    {
+     "amount": 100,
+     "fee": 0.0,
+     "rate": 62.0347394541,
+     "markup_pct": 3.1718,
+     "received_inr": 6203.47,
+     "collected": "2026-12-19T20:30:13.131476Z"
+    },
+    {
+     "amount": 250,
+     "fee": 0.0,
+     "rate": 62.0347394541,
+     "markup_pct": 3.1718,
+     "received_inr": 15508.68,
+     "collected": "2026-12-19T20:30:13.131476Z"
+    },
+    {
+     "amount": 500,
+     "fee": 0.0,
+     "rate": 62.0347394541,
+     "markup_pct": 3.1718,
+     "received_inr": 31017.37,
+     "collected": "2026-12-19T20:30:13.131476Z"
+    },
+    {
+     "amount": 1000,
+     "fee": 0.0,
+     "rate": 62.0347394541,
+     "markup_pct": 3.1718,
+     "received_inr": 62034.74,
+     "collected": "2026-12-19T20:30:13.131476Z"
+    }
+   ]
+  },
+  {
+   "name": "TD Bank",
+   "type": "bank",
+   "quotes": [
+    {
+     "amount": 100,
+     "fee": 0.0,
+     "rate": 62.0386,
+     "markup_pct": 3.1658,
+     "received_inr": 6203.86,
+     "collected": "2026-12-19T19:50:08.864527Z"
+    },
+    {
+     "amount": 250,
+     "fee": 0.0,
+     "rate": 62.0386,
+     "markup_pct": 3.1658,
+     "received_inr": 15509.65,
+     "collected": "2026-12-19T19:50:08.864527Z"
+    },
+    {
+     "amount": 500,
+     "fee": 0.0,
+     "rate": 62.0386,
+     "markup_pct": 3.1658,
+     "received_inr": 31019.3,
+     "collected": "2026-12-19T19:50:08.864527Z"
+    },
+    {
+     "amount": 1000,
+     "fee": 0.0,
+     "rate": 62.0386,
+     "markup_pct": 3.1658,
+     "received_inr": 62038.6,
+     "collected": "2026-12-19T19:50:08.864527Z"
+    },
+    {
+     "amount": 2000,
+     "fee": 0.0,
+     "rate": 62.0386,
+     "markup_pct": 3.1658,
+     "received_inr": 124077.2,
+     "collected": "2026-12-19T19:50:08.864527Z"
+    },
+    {
+     "amount": 3000,
+     "fee": 0.0,
+     "rate": 62.0386,
+     "markup_pct": 3.1658,
+     "received_inr": 186115.8,
+     "collected": "2026-12-19T19:50:08.864527Z"
+    },
+    {
+     "amount": 5000,
+     "fee": 0.0,
+     "rate": 62.0386,
+     "markup_pct": 3.1658,
+     "received_inr": 310193.0,
+     "collected": "2026-12-19T19:50:08.864527Z"
+    }
+   ]
+  },
+  {
+   "name": "Western Union",
+   "type": "moneyTransferProvider",
+   "quotes": [
+    {
+     "amount": 100,
+     "fee": 1.99,
+     "rate": 63.7470769,
+     "markup_pct": 0.499,
+     "received_inr": 6247.85,
+     "collected": "2026-12-19T20:28:19.562166Z"
+    },
+    {
+     "amount": 250,
+     "fee": 1.99,
+     "rate": 63.7470769,
+     "markup_pct": 0.499,
+     "received_inr": 15809.91,
+     "collected": "2026-12-19T20:28:19.562166Z"
+    },
+    {
+     "amount": 500,
+     "fee": 0.0,
+     "rate": 63.7470769,
+     "markup_pct": 0.499,
+     "received_inr": 31873.54,
+     "collected": "2026-12-19T20:28:19.562166Z"
+    },
+    {
+     "amount": 1000,
+     "fee": 0.0,
+     "rate": 63.7470769,
+     "markup_pct": 0.499,
+     "received_inr": 63747.08,
+     "collected": "2026-12-19T20:28:19.562166Z"
+    },
+    {
+     "amount": 2000,
+     "fee": 0.0,
+     "rate": 63.7470769,
+     "markup_pct": 0.499,
+     "received_inr": 127494.15,
+     "collected": "2026-12-19T20:28:19.562166Z"
+    },
+    {
+     "amount": 3000,
+     "fee": 0.0,
+     "rate": 63.7470769,
+     "markup_pct": 0.499,
+     "received_inr": 191241.23,
+     "collected": "2026-12-19T20:28:19.562166Z"
+    },
+    {
+     "amount": 5000,
+     "fee": 0.0,
+     "rate": 63.7470769,
+     "markup_pct": 0.499,
+     "received_inr": 318735.38,
+     "collected": "2026-12-19T20:28:19.562166Z"
+    },
+    {
+     "amount": 10000,
+     "fee": 0.0,
+     "rate": 63.7470769,
+     "markup_pct": 0.499,
+     "received_inr": 637470.77,
+     "collected": "2026-12-19T20:28:19.562166Z"
+    }
+   ]
+  },
+  {
+   "name": "Wise",
+   "type": "moneyTransferProvider",
+   "quotes": [
+    {
+     "amount": 100,
+     "fee": 2.61,
+     "rate": 64.0668,
+     "markup_pct": 0.0,
+     "received_inr": 6239.47,
+     "collected": "2026-12-19T20:35:23Z"
+    },
+    {
+     "amount": 250,
+     "fee": 3.47,
+     "rate": 64.0668,
+     "markup_pct": 0.0,
+     "received_inr": 15794.39,
+     "collected": "2026-12-19T20:35:24Z"
+    },
+    {
+     "amount": 500,
+     "fee": 4.91,
+     "rate": 64.0668,
+     "markup_pct": 0.0,
+     "received_inr": 31718.83,
+     "collected": "2026-12-19T20:35:26Z"
+    },
+    {
+     "amount": 1000,
+     "fee": 7.8,
+     "rate": 64.0668,
+     "markup_pct": 0.0,
+     "received_inr": 63567.08,
+     "collected": "2026-12-19T20:35:13Z"
+    },
+    {
+     "amount": 2000,
+     "fee": 13.56,
+     "rate": 64.0668,
+     "markup_pct": 0.0,
+     "received_inr": 127264.85,
+     "collected": "2026-12-19T20:35:28Z"
+    },
+    {
+     "amount": 3000,
+     "fee": 19.33,
+     "rate": 64.0668,
+     "markup_pct": 0.0,
+     "received_inr": 190961.99,
+     "collected": "2026-12-19T20:35:29Z"
+    },
+    {
+     "amount": 5000,
+     "fee": 30.87,
+     "rate": 64.0668,
+     "markup_pct": 0.0,
+     "received_inr": 318356.26,
+     "collected": "2026-12-19T20:35:30Z"
+    },
+    {
+     "amount": 10000,
+     "fee": 59.69,
+     "rate": 64.0668,
+     "markup_pct": 0.0,
+     "received_inr": 636843.85,
+     "collected": "2026-12-19T20:35:32Z"
+    }
+   ]
+  },
+  {
+   "name": "WorldRemit",
+   "type": "moneyTransferProvider",
+   "quotes": [
+    {
+     "amount": 100,
+     "fee": 0.99,
+     "rate": 64.0403,
+     "markup_pct": 0.0414,
+     "received_inr": 6340.63,
+     "collected": "2026-12-19T19:40:14.184347Z"
+    },
+    {
+     "amount": 250,
+     "fee": 2.72,
+     "rate": 64.0403,
+     "markup_pct": 0.0414,
+     "received_inr": 15835.82,
+     "collected": "2026-12-19T19:40:14.184347Z"
+    },
+    {
+     "amount": 500,
+     "fee": 4.46,
+     "rate": 64.0403,
+     "markup_pct": 0.0414,
+     "received_inr": 31734.61,
+     "collected": "2026-12-19T19:40:14.184347Z"
+    },
+    {
+     "amount": 1000,
+     "fee": 7.93,
+     "rate": 64.0403,
+     "markup_pct": 0.0414,
+     "received_inr": 63532.17,
+     "collected": "2026-12-19T19:40:14.184347Z"
+    },
+    {
+     "amount": 2000,
+     "fee": 12.91,
+     "rate": 64.0403,
+     "markup_pct": 0.0414,
+     "received_inr": 127253.66,
+     "collected": "2026-12-19T19:40:14.184347Z"
+    },
+    {
+     "amount": 3000,
+     "fee": 18.88,
+     "rate": 64.0403,
+     "markup_pct": 0.0414,
+     "received_inr": 190912.0,
+     "collected": "2026-12-19T19:40:14.184347Z"
+    },
+    {
+     "amount": 5000,
+     "fee": 30.81,
+     "rate": 64.0403,
+     "markup_pct": 0.0414,
+     "received_inr": 318228.68,
+     "collected": "2026-12-19T19:40:14.184347Z"
+    }
+   ]
+  },
+  {
+   "name": "Xoom",
+   "type": "moneyTransferProvider",
+   "quotes": [
+    {
+     "amount": 100,
+     "fee": 0.0,
+     "rate": 62.9659,
+     "markup_pct": 1.7184,
+     "received_inr": 6296.59,
+     "collected": "2026-12-19T11:13:41.062733Z"
+    },
+    {
+     "amount": 250,
+     "fee": 0.0,
+     "rate": 62.9659,
+     "markup_pct": 1.7184,
+     "received_inr": 15741.47,
+     "collected": "2026-12-19T11:13:41.062733Z"
+    },
+    {
+     "amount": 500,
+     "fee": 0.0,
+     "rate": 63.1683,
+     "markup_pct": 1.4024,
+     "received_inr": 31584.15,
+     "collected": "2026-12-19T11:13:41.062733Z"
+    },
+    {
+     "amount": 1000,
+     "fee": 0.0,
+     "rate": 63.1683,
+     "markup_pct": 1.4024,
+     "received_inr": 63168.3,
+     "collected": "2026-12-19T11:13:41.062733Z"
+    },
+    {
+     "amount": 2000,
+     "fee": 0.0,
+     "rate": 63.2506,
+     "markup_pct": 1.274,
+     "received_inr": 126501.2,
+     "collected": "2026-12-19T11:13:41.062733Z"
+    },
+    {
+     "amount": 3000,
+     "fee": 0.0,
+     "rate": 63.2506,
+     "markup_pct": 1.274,
+     "received_inr": 189751.8,
+     "collected": "2026-12-19T11:13:41.062733Z"
+    },
+    {
+     "amount": 5000,
+     "fee": 0.0,
+     "rate": 63.2506,
+     "markup_pct": 1.274,
+     "received_inr": 316253.0,
+     "collected": "2026-12-19T11:13:41.062733Z"
+    },
+    {
+     "amount": 10000,
+     "fee": 0.0,
+     "rate": 63.2506,
+     "markup_pct": 1.274,
+     "received_inr": 632506.0,
+     "collected": "2026-12-19T11:13:41.062733Z"
+    }
+   ]
+  }
+ ]
+}

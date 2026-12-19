@@ -2,13 +2,14 @@
 import os
 from pathlib import Path
 
-from fastapi import Depends, FastAPI, Header, Request
+from fastapi import Depends, FastAPI, Header, HTTPException, Query, Request
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from .db import connect
 from .ledger import Ledger, LedgerError
+from .remit import service
 from .seed import seed
 
 STATIC = Path(__file__).parent / "static"
@@ -32,11 +33,23 @@ class TransferIn(BaseModel):
     description: str | None = Field(default=None, max_length=200)
 
 
+class RemittanceIn(BaseModel):
+    source_id: str
+    recipient_id: str
+    amount: int = Field(gt=0, description="Cents sent, fee included, e.g. 100000 = $1,000.00")
+    fee: int = Field(ge=0, description="Upfront fee in cents")
+    rate: str = Field(description="Rate the provider gave, e.g. '63.7471' INR per CAD", max_length=20)
+    mid_rate: str = Field(description="Mid-market rate at the time", max_length=20)
+    provider: str = Field(min_length=1, max_length=60)
+    description: str | None = Field(default=None, max_length=200)
+
+
 def create_app(ledger: Ledger | None = None, demo: bool | None = None) -> FastAPI:
     app = FastAPI(
         title="Ledgerline",
-        description="Double-entry ledger and payments API with idempotency and risk scoring.",
-        version="1.0.0",
+        description="What it really costs to send money from Canada to India: real quotes, "
+                    "hidden FX markups, rate risk, and a double-entry ledger that records it all.",
+        version="2.0.0",
     )
     if ledger is None:
         ledger = Ledger(connect(os.getenv("LEDGERLINE_DB", "ledgerline.db")))
@@ -110,6 +123,58 @@ def create_app(ledger: Ledger | None = None, demo: bool | None = None) -> FastAP
     @app.get("/transactions/{tx_id}")
     def get_transaction(tx_id: str, ledger: Ledger = Depends(get_ledger)):
         return ledger.get_transaction(tx_id)
+
+    # ----------------------------------------------------------- remittances
+    @app.post("/remittances", status_code=201)
+    def send_remittance(body: RemittanceIn, idempotency_key: str = IdemKey,
+                        ledger: Ledger = Depends(get_ledger)):
+        return ledger.send_remittance(body.source_id, body.recipient_id, body.amount, body.fee,
+                                      body.rate, body.mid_rate, body.provider,
+                                      idempotency_key, body.description)
+
+    @app.get("/remittances")
+    def remittances(ledger: Ledger = Depends(get_ledger)):
+        rows = ledger.remittances()
+        return {"remittances": rows, "totals": ledger.remittance_totals(),
+                "what_if": service.what_if(rows)}
+
+    # -------------------------------------------------------------- analysis
+    @app.get("/api/market")
+    def market():
+        return service.market()
+
+    @app.get("/api/compare")
+    def compare(amount: float = Query(1000, gt=0, le=100_000)):
+        return service.compare_amount(amount)
+
+    @app.get("/api/curves")
+    def curves():
+        return service.cost_curves()
+
+    @app.get("/api/providers")
+    def providers():
+        meta, ps, mid = service.snapshot()
+        return {"meta": meta, "mid": mid, "providers": [
+            {"name": p.name, "kind": p.kind, "notes": p.notes,
+             "points": [{"amount": pt.amount, "fee": pt.fee, "markup": pt.markup} for pt in p.points]}
+            for p in ps]}
+
+    @app.get("/api/timing")
+    def timing(amount: float = Query(2000, gt=0, le=100_000), provider: str = "Wise",
+               pieces: int = Query(4, ge=2, le=8), gap: int = Query(5, ge=1, le=30),
+               window: str = "3y", z: float = Query(1.645, ge=0, le=3)):
+        try:
+            return service.timing_analysis(amount, provider, pieces, gap, window, z)
+        except (KeyError, ValueError) as e:
+            raise HTTPException(400, f"bad parameter: {e}") from None
+
+    @app.get("/api/target")
+    def target(rise_pct: float = Query(1.0, gt=0, le=20), days: int = Query(20, ge=1, le=120),
+               window: str = "3y"):
+        try:
+            return service.target_analysis(rise_pct, days, window)
+        except ValueError as e:
+            raise HTTPException(400, str(e)) from None
 
     @app.get("/audit")
     def audit(ledger: Ledger = Depends(get_ledger)):

@@ -1,37 +1,45 @@
-"""Demo data so the dashboard has something to show on first load.
+"""Sample data so the dashboard has something to show on first load.
 
-Everyday peer-to-peer payments: paying rent, splitting a grocery bill, a café
-refund. Each one has to land exactly once, in the right account, without
-money appearing or vanishing.
+A clearly labelled example, not anyone's real history: $500 a month sent
+from Canada to India through a big bank for the last 12 months. Each
+transfer uses the Bank of Canada rate on that day as the mid-market rate and
+the bank's markup from the quote snapshot, so the costs are realistic.
 """
-import uuid
+from datetime import datetime, time as dtime, timezone
 
 from .ledger import Ledger
+from .remit import service
 
-DAY = 24 * 3600
-
-
-def _key() -> str:
-    return f"seed-{uuid.uuid4().hex[:12]}"
+SAMPLE_PROVIDER = "TD Bank"
+MONTHLY_CENTS = 50_000
 
 
 def seed(ledger: Ledger) -> dict[str, str]:
-    now = ledger.clock()
-    accounts = {
-        "alice": ("Alice", 400 * DAY, 950_000),
-        "bob": ("Bob", 300 * DAY, 210_000),
-        "landlord": ("Landlord Co.", 900 * DAY, 0),
-        "cafe": ("Corner Café", 700 * DAY, 15_000),
-        "tuition": ("Tuition Office", 2000 * DAY, 0),
-        "fresh": ("New Signup", 0, 0),
-    }
-    ids = {}
-    for key, (name, age, opening) in accounts.items():
-        ids[key] = ledger.create_account(name, "USD", created_at=now - age)["id"]
-        if opening:
-            ledger.deposit(ids[key], opening, _key(), "Paycheck")
+    s = service.series()
+    bank = service.provider(SAMPLE_PROVIDER)
+    # the first trading day on or after the 1st of each of the last 12 months
+    months, seen = [], set()
+    for d, r in zip(s.dates, s.rates):
+        key = (d.year, d.month)
+        if key not in seen:
+            seen.add(key)
+            months.append((d, r))
+    months = months[-12:]
 
-    ledger.transfer(ids["alice"], ids["landlord"], 120_000, _key(), "Monthly rent")
-    ledger.transfer(ids["bob"], ids["alice"], 4_350, _key(), "Groceries split 🛒")
-    ledger.transfer(ids["cafe"], ids["bob"], 575, _key(), "Refund: double-charged latte")
-    return ids
+    start = _ts(months[0][0]) - 30 * 86400
+    cad = ledger.create_account("Family account (sample)", "CAD", created_at=start)["id"]
+    inr = ledger.create_account("Relatives in India (sample)", "INR", created_at=start)["id"]
+    for i, (d, mid) in enumerate(months):
+        ts = _ts(d)
+        ledger.deposit(cad, MONTHLY_CENTS, f"seed-dep-{i}", "Savings set aside")
+        rate = mid * (1 - bank.markup_at(MONTHLY_CENTS / 100))
+        ledger.send_remittance(
+            cad, inr, MONTHLY_CENTS, round(bank.fee(MONTHLY_CENTS / 100) * 100),
+            f"{rate:.4f}", f"{mid:.4f}", SAMPLE_PROVIDER, f"seed-rem-{i}",
+            f"Monthly support, {d:%b %Y}", created_at=ts,
+        )
+    return {"cad": cad, "inr": inr}
+
+
+def _ts(d) -> float:
+    return datetime.combine(d, dtime(15, 0), tzinfo=timezone.utc).timestamp()
