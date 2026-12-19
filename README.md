@@ -119,5 +119,3 @@ curl -X POST localhost:8000/transfers \
 - Multi-currency transfers with FX quotes
 - Webhooks for payment events and a review queue for flagged payments
 - An ML fraud model trained on a public dataset, compared against the rules
-
-See [INTERVIEW.md](INTERVIEW.md) for how I talk about this project.
