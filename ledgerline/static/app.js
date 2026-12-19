@@ -4,8 +4,8 @@
 const $ = (sel) => document.querySelector(sel);
 const state = { accounts: [], seen: new Set(), firstLoad: true, lastRequest: null, balances: {} };
 
-const fmt = (cents, cur = "CAD") =>
-  new Intl.NumberFormat("en-CA", { style: "currency", currency: cur }).format(cents / 100);
+const fmt = (cents, cur = "USD") =>
+  new Intl.NumberFormat("en-US", { style: "currency", currency: cur }).format(cents / 100);
 const short = (id) => id.replace(/^(acc|tx)_/, "").slice(0, 6);
 const ago = (ts) => {
   const s = Math.max(0, Date.now() / 1000 - ts);
@@ -57,7 +57,7 @@ function renderAccounts(accounts) {
       el("div", { class: "bal", text: fmt(a.balance, a.currency) }),
       el("div", { class: "meta", text: `${a.id.slice(0, 12)}… · opened ${ago(a.created_at)}` }),
       el("button", {
-        class: "btn dep", text: "+ $500", title: "Deposit $500 (paycheque)",
+        class: "btn dep", text: "+ $500", title: "Deposit $500 (paycheck)",
         onclick: () => deposit(a.id, 50_000),
       }),
     );
@@ -175,7 +175,7 @@ async function openTx(id) {
       el("dt", { text: "Idempotency-Key" }), el("dd", { text: t.idempotency_key }),
       el("dt", { text: "Amount (cents)" }), el("dd", { text: String(t.amount) }),
       el("dt", { text: "Risk score" }), el("dd", { text: String(t.risk_score) }),
-      el("dt", { text: "Created" }), el("dd", { text: new Date(t.created_at * 1000).toLocaleString("en-CA") })),
+      el("dt", { text: "Created" }), el("dd", { text: new Date(t.created_at * 1000).toLocaleString("en-US") })),
   );
   $("#drawer").classList.remove("hidden");
 }
@@ -196,7 +196,7 @@ async function refresh() {
 
 const findAcct = (prefix) => state.accounts.find((a) => a.name.startsWith(prefix));
 
-async function deposit(accountId, cents, memo = "Paycheque") {
+async function deposit(accountId, cents, memo = "Paycheck") {
   const res = await api("POST", "/deposits", { account_id: accountId, amount: cents, description: memo }, crypto.randomUUID());
   if (!res.ok) toast(res.data.detail || "Deposit failed", "err");
   await refresh();
@@ -234,7 +234,7 @@ $("#open-form").addEventListener("submit", async (e) => {
   e.preventDefault();
   const name = $("#open-name").value.trim();
   if (!name) return;
-  const res = await api("POST", "/accounts", { name, currency: "CAD" });
+  const res = await api("POST", "/accounts", { name, currency: "USD" });
   if (res.ok) { toast(`Opened ${name}`, "ok"); $("#open-name").value = ""; } else toast(res.data.detail, "err");
   refresh();
 });
@@ -267,7 +267,7 @@ function log(html, ...parts) {
 
 const scenarios = {
   async burst() {
-    const src = findAcct("Maya"), dst = findAcct("Corner");
+    const src = findAcct("Bob"), dst = findAcct("Corner");
     log("Card-testing burst: % sends 8 × $1.00 to %", src.name, dst.name);
     for (let i = 1; i <= 8; i++) {
       const r = await transfer(src.id, dst.id, 100, `Card test #${i}`);
@@ -277,7 +277,7 @@ const scenarios = {
     }
   },
   async takeover() {
-    const src = findAcct("New Signup"), dst = findAcct("Maya");
+    const src = findAcct("New Signup"), dst = findAcct("Bob");
     log("Account takeover: % (opened today) receives $6,000…", src.name);
     await deposit(src.id, 600_000, "Incoming deposit");
     await sleep(500);
@@ -286,14 +286,14 @@ const scenarios = {
     if (r.ok) renderResult(r);
   },
   async wire() {
-    const src = findAcct("Shreeya"), dst = findAcct("Tuition");
+    const src = findAcct("Alice"), dst = findAcct("Tuition");
     const r = await transfer(src.id, dst.id, 600_000, "Winter tuition");
     log("Tuition: % pays $6,000 → %", src.name, r.ok ? `${r.data.status} (risk ${r.data.risk_score})` : r.data.error);
     if (r.ok) renderResult(r);
   },
   async race() {
     await refresh();
-    const src = findAcct("Maya"), dst = findAcct("Shreeya");
+    const src = findAcct("Bob"), dst = findAcct("Alice");
     const each = Math.floor(src.balance * 0.4);
     log("Double-spend race: 10 simultaneous payments of % from %", fmt(each), src.name);
     const results = await Promise.all(Array.from({ length: 10 }, (_, i) => transfer(src.id, dst.id, each, `Race #${i + 1}`)));

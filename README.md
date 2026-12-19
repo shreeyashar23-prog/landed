@@ -7,20 +7,20 @@ Built by [Shreeya](https://github.com/shreeyashar23-prog) · Python · FastAPI �
 
 ![Ledgerline demo](docs/demo.gif)
 
-▶ **[Watch the full demo video (53 s, MP4)](docs/demo.mp4)**
+▶ **[Watch the full demo video (MP4)](docs/demo.mp4)**
 
 ---
 
 ## The idea
 
-In Toronto, a lot of money moves between roommates: rent to the landlord, splitting groceries, "e-Transfer me for the pizza". Each of those taps looks simple, but behind it a payments system has to answer hard questions:
+Sending money to someone takes one tap: paying rent, splitting a grocery bill, paying a friend back for pizza. Behind that tap, a payments system has to get some hard questions right:
 
-- What if the app retries because the subway killed your signal? **Don't charge twice.**
+- What if the app loses its connection and retries? **Don't charge twice.**
 - What if two payments hit the same account at the same millisecond? **Don't let the balance go negative.**
 - What if a brand-new account suddenly tries to send out $5,800? **Stop it, and explain why.**
 - After millions of payments, **can you prove that no money was created or lost?**
 
-Ledgerline is my answer to those questions. The demo is a small Toronto household (Shreeya, her roommate Maya, the landlord, the corner café) and a *Fraud lab* that fires real attacks at the API.
+Ledgerline is my answer to those questions. The dashboard comes with a few demo accounts (Alice, Bob, a landlord, a café, a tuition office) and a *Fraud lab* that fires real attacks at the API.
 
 ## What it does
 
@@ -81,7 +81,7 @@ Deposits and withdrawals post against a system "outside world" account per curre
 
 | Method | Path | Notes |
 |---|---|---|
-| `POST` | `/accounts` | `{"name": "Maya", "currency": "CAD"}` |
+| `POST` | `/accounts` | `{"name": "Bob", "currency": "USD"}` |
 | `GET` | `/accounts` · `/accounts/{id}` | Balances derived from entries |
 | `GET` | `/accounts/{id}/statement` | Entries with running balance |
 | `POST` | `/deposits` · `/withdrawals` | Need an `Idempotency-Key` header |
@@ -116,7 +116,7 @@ curl -X POST localhost:8000/transfers \
 
 - Postgres + Docker Compose, deployed publicly
 - Authorization holds (auth → capture, like card payments)
-- Multi-currency (CAD ↔ USD) with FX quotes
+- Multi-currency transfers with FX quotes
 - Webhooks for payment events and a review queue for flagged payments
 - An ML fraud model trained on a public dataset, compared against the rules
 

@@ -49,7 +49,7 @@ def test_dashboard_endpoints_and_demo_seed(ledger):
 
     client = TestClient(create_app(ledger, demo=True))
     names = [a["name"] for a in client.get("/accounts").json()]
-    assert names[0] == "Shreeya" and "Maya (roommate)" in names
+    assert names[0] == "Alice" and "Bob" in names
 
     stats = client.get("/stats").json()
     assert stats["transactions"] > 0 and stats["audit"]["ok"] is True
