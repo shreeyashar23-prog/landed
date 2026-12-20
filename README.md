@@ -2,9 +2,9 @@
 
 **Your bank keeps about ₹1,700 of every C$1,000 you send home to India. RupeeCheck shows you where it goes, and who'd give your family more.**
 
-**[Try it live](https://shreeyashar23-prog.github.io/ledgerline/)** · rebuilt every morning with that day's Bank of Canada rate and fresh provider quotes
+**[Try it live](https://shreeyashar23-prog.github.io/rupee-check/)** · rebuilt every morning with that day's Bank of Canada rate and fresh provider quotes
 
-![CI](https://github.com/shreeyashar23-prog/ledgerline/actions/workflows/ci.yml/badge.svg)
+![CI](https://github.com/shreeyashar23-prog/rupee-check/actions/workflows/ci.yml/badge.svg)
 
 ![RupeeCheck demo](docs/demo.gif)
 
@@ -151,7 +151,7 @@ The conversion account is valued at the mid-market rate, so whatever the provide
 ## Run it yourself
 
 ```bash
-git clone https://github.com/shreeyashar23-prog/ledgerline && cd ledgerline
+git clone https://github.com/shreeyashar23-prog/rupee-check && cd rupee-check
 python -m venv .venv && source .venv/bin/activate     # Windows: .venv\Scripts\activate
 pip install -r requirements-dev.txt
 
@@ -182,7 +182,7 @@ The live site is built by `.github/workflows/pages.yml` every morning: fetch rat
 ## Project layout
 
 ```
-ledgerline/
+ledgerline/        the Python package (named after the double-entry ledger engine it started as)
   ledger.py        double-entry ledger: accounts, idempotency, atomic multi-currency postings
   db.py            SQLite schema (integer minor units)
   fraud.py         explainable risk rules

@@ -46,7 +46,7 @@ class RemittanceIn(BaseModel):
 
 def create_app(ledger: Ledger | None = None, demo: bool | None = None) -> FastAPI:
     app = FastAPI(
-        title="Ledgerline",
+        title="RupeeCheck",
         description="What it really costs to send money from Canada to India: real quotes, "
                     "hidden FX markups, rate risk, and a double-entry ledger that records it all.",
         version="2.0.0",
