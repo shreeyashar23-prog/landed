@@ -151,7 +151,7 @@ The conversion account is valued at the mid-market rate, so whatever the provide
 ## Run it yourself
 
 ```bash
-git clone https://github.com/shreeyashar23-prog/rupee-check && cd rupee-check
+git clone https://github.com/shreeyashar23-prog/landed && cd landed
 python -m venv .venv && source .venv/bin/activate     # Windows: .venv\Scripts\activate
 pip install -r requirements-dev.txt
 
