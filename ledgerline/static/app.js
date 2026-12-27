@@ -83,7 +83,7 @@ function renderHook() {
     `Bank of Canada on ${longDate(S.D.latest.date)}: ₹${num(S.D.latest.rate, 2)}. Hover a row for its numbers.`;
   if (!banks.length) return;
   const gap = rows[0].inr_delivered - banks[banks.length - 1].inr_delivered;
-  $("#hook").replaceChildren("Your bank keeps ", el("span", { class: "hl", text: inr(gap) }), " of every C$1,000 you send home.");
+  $("#hook").replaceChildren("Send C$1,000 home through a bank and your family gets ", el("span", { class: "hl", text: inr(gap) }), " less.");
 }
 
 // ------------------------------------------------------- receipt checker
