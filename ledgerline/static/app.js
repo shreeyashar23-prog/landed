@@ -46,7 +46,7 @@ function renderAnswer() {
   if (banks.length) {
     const worst = banks[banks.length - 1];
     card.append(el("p", { class: "vs" }, "That's ", el("b", { text: inr(best.inr_delivered - worst.inr_delivered) + " more" }),
-      ` than ${worst.provider}, which charges no fee but keeps ${cad(worst.fx_markup_cost)} in the exchange rate.`));
+      ` than ${worst.provider}, which charges ${worst.fee > 0 ? `a ${cad(worst.fee)} fee and` : "no fee but"} keeps ${cad(worst.fx_markup_cost)} in the exchange rate.`));
   }
   if (amount / 2 >= S.byName[best.provider].points[0].amount) {
     const bt = Remit.backtestSplit(S.D.rates.values, amount, S.byName[best.provider], 2, 5);
