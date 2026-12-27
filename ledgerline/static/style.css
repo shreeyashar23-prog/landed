@@ -165,6 +165,8 @@ h4 { font: 600 15px var(--serif); margin: 16px 0 4px; }
 .why p { font-size: 16px; color: var(--ink-2); }
 @media (max-width: 760px) {
   .hero h1 { font-size: 32px; }
-  .rows .row { grid-template-columns: 1fr 1fr; }
-  .rows .track { grid-column: 1 / -1; order: 3; }
+  .bar { gap: 16px; }
+  .bar .small { text-align: right; }
+  .rows .row { grid-template-columns: 1fr auto auto; gap: 8px 14px; }
+  .rows .track { grid-column: 1 / -1; order: 1; }
 }
