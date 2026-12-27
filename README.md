@@ -1,4 +1,4 @@
-# RupeeCheck
+# Landed
 
 **Send C$1,000 home to India through a big bank and your family gets about ₹1,700 less than with the cheapest provider. RupeeCheck shows you where it goes, and who'd give them more.**
 
